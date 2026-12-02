@@ -51,5 +51,13 @@ $('qr').onclick=()=>showQr(linkForSetup());$('shareSetup').onclick=async()=>{con
 $('shareLesson').onclick=()=>{const list=lessons(),chosen=$('savedLessons').value;if(chosen===''||!list[Number(chosen)])return;const u=new URL(PUBLIC_URL);u.hash=new URLSearchParams({lesson:JSON.stringify(list[Number(chosen)])}).toString();$('lessonLink').value=u.href;$('lessonLink').hidden=false;$('lessonLink').select();showMessage('Ссылка на сценарий готова. Настройки хранятся в самой ссылке.');};
 $('workshopToggle').onclick=()=>{$('workshop').hidden=!$('workshop').hidden};setups();lessons();drawDraft();
 const params=new URLSearchParams(location.hash.slice(1));try{if(params.has('preset'))setTimeout(()=>applySetup(JSON.parse(params.get('preset'))),0);if(params.has('lesson')){const l=JSON.parse(params.get('lesson'));if(l&&Array.isArray(l.steps)&&l.steps.length&&l.steps.length<=12){const steps=l.steps.filter(s=>data.some(d=>d.id===s.id)).map(s=>({id:s.id,question:String(s.question||'').slice(0,300)}));if(steps.length){lab.lesson={name:String(l.name||'Урок по ссылке').slice(0,100),steps};lab.step=0;setTimeout(()=>api.launch(steps[0].id),0)}}}}catch{showMessage('Не удалось прочитать установку из ссылки.')}
+lab.beginLesson=async lesson=>{
+  lab.lesson=lesson;
+  lab.step=0;
+  await api.launch(lesson.steps[0].id);
+  api.pause();
+  api.render();
+  renderLessonBar();
+};
 return lab;
 }

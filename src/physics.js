@@ -34,6 +34,13 @@ case 'gas':{duration=4;const volume=100+(v-100)*clamp(t/3,0,1),pressure=101*100/
 case 'lens':{duration=3;const object=v/100,focal=.3,image=focal*object/(object-focal);p={object,image,magnification:image/object,progress:clamp(t/2.5,0,1)};metric=(image*100).toFixed(1)+' см';formula='1/f = 1/d₀ + 1/dᵢ. f = 30 см. Действительное изображение перевёрнуто; ход лучей раскрывается условно медленно.';status='Расстояние до изображения '+(image*100).toFixed(1)+' см · Увеличение '+p.magnification.toFixed(2);break;}
 case 'expansion':{duration=5;const temperature=20+(v-20)*clamp(t/4,0,1),delta=23e-6*(temperature-20);p={temperature,delta,scale:1+delta*100};metric=(delta*1000).toFixed(3)+' мм';formula='ΔL = αL₀ΔT. Алюминий: α = 23 × 10⁻⁶ K⁻¹, L₀ = 1 м. Визуальное удлинение усилено ×100.';status='Температура '+temperature.toFixed(1)+' °C · Реальное удлинение '+(delta*1000).toFixed(3)+' мм';break;}
 
+
+case 'tackle':{duration=4;const lift=Math.min(t/3,1)*.45;p={lift};metric=(v/1000*g/2).toFixed(2)+' Н';formula='F = mg/2. Идеальный подвижный блок.';status='Подъём '+lift.toFixed(2)+' м · путь свободного конца '+(lift*2).toFixed(2)+' м';break;}
+case 'series':case 'parallel':{duration=4;const parallel=id==='parallel',i1=parallel?.25:3/(12+v),i2=parallel?3/v:i1,charge=t>0;p={i1,i2,charge};metric=(parallel?i1+i2:i1).toFixed(2)+' А';formula=parallel?'I = 3/12 + 3/R₂.':'I = 3/(12 + R₂).';status='Первый резистор: '+i1.toFixed(2)+' А · второй: '+i2.toFixed(2)+' А';break;}
+case 'density':{duration=4;const fraction=v/1000;p={fraction,depth:fraction*(1-Math.exp(-t*1.6))};metric=(fraction*100).toFixed(0)+'%';formula='V погр. / V = ρ тела / ρ воды. Переход к равновесию схематичен.';status='Доля бруска под водой '+(p.depth*100).toFixed(0)+'%';break;}
+case 'mix':{duration=4;const T=(40*v+20*100)/(v+100);p={temperature:20+(T-20)*Math.min(t/3,1),progress:Math.min(t/3,1)};metric=T.toFixed(1)+' °C';formula='T = (40m₁ + 20m₂)/(m₁+m₂), m₂ = 100 г.';status='Температура смеси '+p.temperature.toFixed(1)+' °C';break;}
+case 'superposition':{duration=6;const phase=v*Math.PI/180;p={curve:Array.from({length:51},(_,i)=>.13*(Math.sin(t*5-i*.19)+Math.sin(t*5+i*.19-25*.38+phase)))};metric=(.26*Math.cos(phase/2)).toFixed(2)+' м';formula='Отклонения суммируются. Амплитуда в центре 2A cos(Δφ/2).';status='Встречные волны складываются. Сравните фазу 0° и 180°.';break;}
+
 default:throw Error('Unknown experiment '+id);
 }
 return {id,value:v,t,duration,finished:t>=duration,metric,formula,status,p};

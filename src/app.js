@@ -1,3 +1,4 @@
+import {installLessonLibrary} from './classroom.js';
 import {installLearning,PUBLIC_URL} from './learning.js';
 import data from './experiments.json';
 import { sample } from './physics.js';
@@ -51,3 +52,5 @@ close:()=>$('dialog').close(),launch:async id=>{if($('dialog').open)await new Pr
 },data);
 
 const linked=new URLSearchParams(location.hash.slice(1)).get('experiment');if(data.some(d=>d.id===linked))openExperiment(linked);
+
+installLessonLibrary(data,lesson=>lab.beginLesson(lesson));
