@@ -1,0 +1,51 @@
+name: Verify and package Physics Lab
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'android-source.zip', 'verify.mjs', 'package.json', 'build.mjs', '.github/workflows/verify.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+  android:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: unzip android-source.zip
+      - run: gradle -p android :app:assembleDebug :app:bundleDebug
+      - name: Publish Android packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk physics-lab.apk
+          cp android/app/build/outputs/bundle/debug/app-debug.aab physics-lab.aab
+          gh release create "v5.0.${GITHUB_RUN_NUMBER}" physics-lab.apk physics-lab.aab --target "${GITHUB_SHA}" --title 'Физика под рукой · Android' --notes 'Демонстрационная сборка. APK для установки, AAB для проверки формата Android App Bundle.'
+
