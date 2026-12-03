@@ -41,6 +41,11 @@ case 'density':{duration=4;const fraction=v/1000;p={fraction,depth:fraction*(1-M
 case 'mix':{duration=4;const T=(40*v+20*100)/(v+100);p={temperature:20+(T-20)*Math.min(t/3,1),progress:Math.min(t/3,1)};metric=T.toFixed(1)+' °C';formula='T = (40m₁ + 20m₂)/(m₁+m₂), m₂ = 100 г.';status='Температура смеси '+p.temperature.toFixed(1)+' °C';break;}
 case 'superposition':{duration=6;const phase=v*Math.PI/180;p={curve:Array.from({length:51},(_,i)=>.13*(Math.sin(t*5-i*.19)+Math.sin(t*5+i*.19-25*.38+phase)))};metric=(.26*Math.cos(phase/2)).toFixed(2)+' м';formula='Отклонения суммируются. Амплитуда в центре 2A cos(Δφ/2).';status='Встречные волны складываются. Сравните фазу 0° и 180°.';break;}
 
+
+case 'bookbalance':{duration=4;const offset=v/100,stable=offset<=.5,fall=stable?0:clamp((t-.8)*1.3,0,1.15);p={offset,stable,fall};metric=stable?'Устойчиво':'Потеря опоры';formula='x центра = выступ − L/2. Граница равновесия: выступ L/2. Падение показано условно.';status=stable?'Центр верхней книги над опорой.':'Центр верхней книги за краем: она опрокидывается.';break;}
+case 'foilboat':{duration=4;const mass=v+20,capacity=300,depth=mass/200,progress=1-Math.exp(-t*1.6);p={depth:Math.min(depth,2.1)*progress,loaded:v,sinks:mass>capacity};metric=depth.toFixed(2)+' см';formula='h = (m лодки + m груза)/(ρS). Площадь дна 200 см², борт 1,5 см, масса лодки 20 г.';status=mass>capacity?'Расчётная осадка выше борта: вода попадёт внутрь.':'Запас до края борта: '+(1.5-depth).toFixed(2)+' см.';break;}
+case 'springcarts':{duration=3;const m1=.2,m2=v/1000,J=.08,x1=-J/m1*Math.min(t,2),x2=J/m2*Math.min(t,2);p={x1,x2,v1:-J/m1,v2:J/m2};metric=(J/m2).toFixed(2)+' м/с';formula='m₁v₁ + m₂v₂ = 0. m₁ = 0,20 кг, импульс каждой тележки 0,08 кг·м/с; трения нет.';status='Левая: '+p.v1.toFixed(2)+' м/с · правая: +'+p.v2.toFixed(2)+' м/с';break;}
+
 default:throw Error('Unknown experiment '+id);
 }
 return {id,value:v,t,duration,finished:t>=duration,metric,formula,status,p};

@@ -59,6 +59,11 @@ else if(id==='density'){waterContainer(0,0,1.7,1.25,1.35);const liquid=water(0,0
 else if(id==='mix'){for(const x of [-.75,.75])waterContainer(x,0,.66,.65,1.25);const hot=water(-.75,0,.62,.60,.84),cold=water(.75,0,.62,.60,.45);hot.material.color.setHex(0xe38d54);cold.material.color.setHex(C.water);const pipe=rod([-.47,.62,0],[.47,.62,0],.035,C.metal);change=f=>{const left=.84*(1-f.p.progress*.75),right=.45+.63*f.p.progress;hot.scale.y=left;hot.position.y=.045+left/2;cold.scale.y=right;cold.position.y=.045+right/2;cold.material.color.setHex(C.water).lerp(new THREE.Color(0xe38d54),(f.p.temperature-20)/20)};}
 else if(id==='superposition'){box(3.5,.06,.65,C.wood,0,.04,0);const knots=Array.from({length:51},(_,i)=>sphere(.036,C.orange,-1.55+i*3.1/50,.8,0));for(const x of [-1.6,1.6])rod([x,.07,0],[x,1.3,0],.025,C.dark);change=f=>knots.forEach((k,i)=>k.position.y=.8+f.p.curve[i]*2);}
 
+
+else if(id==='bookbalance'){box(3.6,.18,1.7,C.wood,0,.09,0);const lower=book(root,-.3,.33,0),upper=book(root,-.3+value/100*.78,.62,0);const mark=sphere(.045,C.red,0,.16,0,upper);change=f=>{upper.position.x=-.3+f.p.offset*.78;upper.rotation.z=-f.p.fall;upper.position.y=.62-.15*f.p.fall;mark.visible=true};label('центр масс',.9,1.3,0,.14);}
+else if(id==='foilboat'){waterContainer(0,0,2.4,1.5,1.15);const w=water(0,0,2.35,1.45,.75);w.scale.y=.75;const boat=group(0,.91,0);box(1.25,.06,.65,C.metal,0,0,0,boat);for(const x of [-.60,.60])box(.06,.27,.65,C.metal,x,.15,0,boat);for(const z of [-.30,.30])box(1.2,.27,.05,C.metal,0,.15,z,boat);const loads=Array.from({length:7},(_,i)=>box(.12,.10,.12,C.orange,-.42+i*.14,.09,0,boat));change=f=>{boat.position.y=.91-f.p.depth*.15;loads.forEach((o,i)=>o.visible=i<Math.ceil(f.p.loaded/50));boat.rotation.z=f.p.sinks?.08:0};}
+else if(id==='springcarts'){box(4.1,.08,1.05,C.wood,0,.04,0);function cart(x,color){const o=group(x,.25,0);box(.6,.20,.42,color,0,0,0,o);for(const xx of [-.2,.2])for(const z of [-.24,.24]){const wheel=cylinder(.095,.06,C.dark,xx,-.13,z,o);wheel.rotation.x=Math.PI/2}return o}const a=cart(-.45,C.orange),b=cart(.45,C.blue);const spring=rod([-.15,.27,0],[.15,.27,0],.035,C.metal);change=f=>{a.position.x=-.45+f.p.x1;b.position.x=.45+f.p.x2;spring.visible=f.t<.15};}
+
 else throw Error('Missing 3D model: '+id);
 return {root,refs,update:change,dispose(){disposeObject(root)}};
 }
