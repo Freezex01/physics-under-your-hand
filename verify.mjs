@@ -5,7 +5,7 @@ import {createExperimentModel} from './src/engine.js';
 function assert(x,message){if(!x)throw Error(message)}
 function near(a,b,tol=1e-8){assert(Math.abs(a-b)<tol,'Expected '+a+' ≈ '+b)}
 function finite(value,path='sample'){if(typeof value==='number')assert(Number.isFinite(value),'Nonfinite '+path);else if(Array.isArray(value))value.forEach((v,i)=>finite(v,path+i));else if(value&&typeof value==='object')Object.entries(value).forEach(([k,v])=>finite(v,path+'.'+k))}
-assert(data.length===36,'36 experiments expected');assert(new Set(data.map(d=>d.id)).size===36,'Unique IDs');assert(data.every(d=>d.lawGroup&&d.lawGroupName),'Every experiment classified by law');
+assert(data.length===39,'39 experiments expected');assert(new Set(data.map(d=>d.id)).size===data.length,'Unique IDs');assert(data.every(d=>d.lawGroup&&d.lawGroupName),'Every experiment classified by law');
 let scenarios=0,updates=0;
 for(const d of data){for(const v of [d.min,d.value,d.max]){const first=sample(d.id,v,0);assert(first.duration>0,'Positive duration');assert(first.metric&&first.formula&&first.status,'All readouts supplied');const model=createExperimentModel(d.id,v);assert(model.root.children.length,'3D objects required');for(const ratio of [0,.15,.4,.7,1]){const f=sample(d.id,v,first.duration*ratio);finite(f);model.update(f);model.root.updateMatrixWorld(true);model.root.traverse(o=>{finite(o.matrix.elements,'matrix '+d.id);if(o.geometry){const pos=o.geometry.attributes.position;if(pos)for(const number of pos.array)assert(Number.isFinite(number),'Invalid vertices: '+d.id)}});updates++}assert(sample(d.id,v,first.duration).finished,'Each run completes');const reset=sample(d.id,v,0);assert(!reset.finished,'Reset returns to start');near(reset.t,0);model.update(reset);model.dispose();scenarios++}console.log(d.id+': actual Three.js geometry and motion checked')}
 near(Number(sample('pendulum',100).metric.split(' ')[0])/Number(sample('pendulum',25).metric.split(' ')[0]),2,.03);
@@ -28,3 +28,8 @@ for(const v of [20,50,100]){const f=sample('energy',v,0),end=sample('energy',v,f
 near(sample('cart',5).p.force,.5*Number(sample('cart',5).metric.split(' ')[0]));
 for(const speed of [.2,1.5,2]){const f=sample('friction',10,0,{speed,mass:2});near(sample('friction',10,f.duration,{speed,mass:2}).p.x,speed**2/(2*.1*9.81))}
 console.log('Additional gas, energy, lens, hydraulic and custom-setup invariants OK');
+
+assert(sample('bookbalance',49,2).p.stable && !sample('bookbalance',51,2).p.stable,'Book balance threshold');
+assert(!sample('foilboat',279,2).p.sinks && sample('foilboat',281,2).p.sinks,'Boat capacity');
+for(const v of [100,200,500]){const p=sample('springcarts',v,2).p;near(.2*p.v1+(v/1000)*p.v2,0)}
+console.log('New experiments: balance, flotation and momentum invariants OK');
